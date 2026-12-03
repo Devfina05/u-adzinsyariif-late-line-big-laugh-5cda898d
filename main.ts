@@ -2,7 +2,7 @@
 // The funniest excuse for being late to work, as one line of 89 characters.
 // Node standard library only. Writes the line to /output/entry.txt,
 // or to $MAKEFUN_OUTPUT_DIR/entry.txt when that variable is set.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The excuse: three small rebellions, one morning, zero accountability.
@@ -38,5 +38,11 @@ checkLine(excuse);
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), excuse, "utf8");
+const target = join(outputDir, "entry.txt");
+writeFileSync(target, excuse, "utf8");
+// Read the file back: the grader reads these exact bytes, so confirm
+// what landed on disk is the line we checked, byte for byte.
+if (readFileSync(target, "utf8") !== excuse) {
+  throw new Error("written entry does not match the checked line");
+}
 console.log(`wrote ${excuse.length}-character entry to ${join(outputDir, "entry.txt")}`);
